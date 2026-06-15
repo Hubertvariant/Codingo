@@ -1,0 +1,58 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@450;650;850;950&family=JetBrains+Mono:wght@450;550;750&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+body {
+  background-color: #020617; /* slate-950 */
+  color: #f8fafc; /* slate-50 */
+  font-family: var(--font-sans);
+}
+
+/* Custom scrollbars for a modern immersive look */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #020617;
+}
+::-webkit-scrollbar-thumb {
+  background: #1e293b;
+  border-radius: 9e9px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}
+
+/* Custom Duolingo-style bottom borders */
+.duo-shadow-green {
+  border-bottom-width: 4px;
+  border-color: #047857;
+}
+.duo-shadow-blue {
+  border-bottom-width: 4px;
+  border-color: #0369a1;
+}
+.duo-shadow-red {
+  border-bottom-width: 4px;
+  border-color: #b91c1c;
+}
+.duo-shadow-cyan {
+  border-bottom-width: 4px;
+  border-color: #0e7490;
+}
+.duo-shadow-yellow {
+  border-bottom-width: 4px;
+  border-color: #a16207;
+}
+
+/* Transition utility for 3D buttons click */
+.duo-active-press:active {
+  transform: translateY(4px);
+  border-bottom-width: 0px;
+}
+

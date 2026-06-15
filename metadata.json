@@ -1,0 +1,6 @@
+{
+  "name": "Aprender Programação",
+  "description": "Plataforma interativa e gamificada para aprender Python e JavaScript com lições curtas, exercícios de arrastar e soltar, sistema de corações, XP diário, ranking de amigos e notificações push.",
+  "requestFramePermissions": ["notifications"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Codingo - Aprender Programação Offline</title>
+  <!-- Load React & ReactDOM CDNs safely -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <!-- Load Babel compiler for parsing React JSX directly inside the browser -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <!-- Configure Tailwind CSS via CDN Play -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slate: {
+              750: '#1e293b',
+              850: '#151e36',
+              855: '#10172a',
+              900: '#0f172a',
+              950: '#070a13'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style type="text/css">
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #070a13;
+      color: #cbd5e1;
+      overflow-x: hidden;
+    }
+    /* Simple retro custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0f19;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #4338ca;
+    }
+    .custom-shadow {
+      box-shadow: 0 0 25px rgba(99, 102, 241, 0.15);
+    }
+    /* Bounce short and pulsing */
+    @keyframes bounce-short {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    .animate-bounce-short {
+      animation: bounce-short 2s infinite;
+    }
+  </style>
+</head>
+<body class="bg-indigo-950/20 text-slate-300 min-h-screen selection:bg-indigo-500/30 selection:text-white">
+
+  <div id="root"></div>
+
+  <!-- React Application Core Script -->
+  <script type="text/babel">
+    const { useState, useEffect, useRef, Fragment } = React;
+
+    // --- TYPES / ENUMS (Translated inline) ---
+    const ExerciseType = {
+      MULTIPLE_CHOICE: 'MULTIPLE_CHOICE',
+      FILL_THE_BLANKS: 'FILL_THE_BLANKS',
+      CODE_ORDER: 'CODE_ORDER',
+      PAIR_MATCHING: 'PAIR_MATCHING',
+      TRUE_FALSE: 'TRUE_FALSE'
+    };
+
+    // --- CURRICULUM LESSONS DATA ---
+    const LEARNING_TRACKS = [
+      {
+        id: 'python',
+        title: 'Python Básica',
+        icon: '🐍',
+        description: 'Aprenda Python, a linguagem mais popular para Ciência de Dados e IA, de forma leve e divertida.',
+        levels: [
+          {
+            id: 'py_lvl_1',
+            title: 'Nível 1: Introdução & Variáveis',
+            description: 'Fundamentos de Python, exibição de dados e armazenamento de informações.',
+            lessons: [
+              {
+                id: 'py_les_1_1',
+                levelId: 'py_lvl_1',
+                title: 'Olá, Mundo Python!',
+                description: 'Sua primeira linha de código e a função print().',
+                xpReward: 15,
+                gemReward: 10,
+                exercises: [
+                  {
+                    id: 'py_ex_1_1_1',
+                    type: ExerciseType.MULTIPLE_CHOICE,
+                    question: 'Como exibimos uma mensagem na tela em Python?',
+                    options: [
+                      'print("Olá, Mundo")',
+                      'console.log("Olá, Mundo")',
+                      'echo "Olá, Mundo"',
+                      'system.out.print("Olá, Mundo")'
+                    ],
+                    correctAnswer: 'print("Olá, Mundo")',
+                    explanation: 'A função `print()` é usada em Python para enviar mensagens para a tela.'
+                  },
+                  {
+                    id: 'py_ex_1_1_2',
+                    type: ExerciseType.FILL_THE_BLANKS,
+                    question: 'Complete o código para exibir a mensagem "Python é demais":',
+                    code: '____("Python é demais")',
+                    options: ['print', 'show', 'print_line', 'display'],
+                    correctAnswer: 'print',
+                    explanation: 'Usamos o comando em caixa baixa `print` sem maiúsculas!'
+                  },
+                  {
+                    id: 'py_ex_1_1_3',
+                    type: ExerciseType.PAIR_MATCHING,
+                    question: 'Combine os termos correspondentes:',
+                    pairs: [
+                      { id: 'p1', left: 'print()', right: 'Exibir mensagem na tela' },
+                      { id: 'p2', left: '"Texto"', right: 'Uma string (cadeia de caracteres)' },
+                      { id: 'p3', left: '# Comentário', right: 'Ignorado pelo Python (para devs)' },
+                      { id: 'p4', left: '🐍', right: 'Símbolo do Python' }
+                    ],
+                    correctAnswer: '',
+                    explanation: 'Comentários começam com # e strings são marcadas por aspas.'
+                  },
+                  {
+                    id: 'py_ex_1_1_4',
+                    type: ExerciseType.TRUE_FALSE,
+                    question: 'Python é uma linguagem case-sensitive (diferencia PRINT de print).',
+                    options: ['Verdadeiro', 'Falso'],
+                    correctAnswer: 'Verdadeiro',
+                    explanation: 'Sim! Em Python, chamar `PRINT()` causará um erro de nome, pois o correto é `print()`.'
+                  }
+                ]
+              },
+              {
+                id: 'py_les_1_2',
+                levelId: 'py_lvl_1',
+                title: 'Guardando Dados em Variáveis',
+                description: 'Como usar caixas de armazenamento de dados chamadas variáveis.',
+                xpReward: 20,
+                gemReward: 12,
+                exercises: [
+                  {
+                    id: 'py_ex_1_2_1',
+                    type: ExerciseType.MULTIPLE_CHOICE,
+                    question: 'Qual é a forma correta de declarar uma variável em Python?',
+                    options: [
+                      'var idade = 25',
+                      'idade = 25',
+                      'let idade = 25',
+                      'int idade = 25'
+                    ],
+                    correctAnswer: 'idade = 25',
+                    explanation: 'Em Python, não necessitamos de palavras-chave como `var` ou `let`. Basta dar um nome e usar o sinal `=`.'
+                  },
+                  {
+                    id: 'py_ex_1_2_2',
+                    type: ExerciseType.CODE_ORDER,
+                    question: 'Ordene as linhas abaixo para criar uma variável de preço e exibir um texto com ela:',
+                    options: [
+                      'preco = 49.90',
+                      'print("Preço:")',
+                      'print(preco)'
+                    ],
+                    correctAnswer: ['preco = 49.90', 'print("Preço:")', 'print(preco)'],
+                    explanation: 'Primeiro criamos a variável, depois exibimos seu rótulo e por fim imprimimos seu valor!'
+                  },
+                  {
+                    id: 'py_ex_1_2_3',
+                    type: ExerciseType.FILL_THE_BLANKS,
+                    question: 'Complete a variável de texto nome:',
+                    code: 'nome = ____Codingo____\nprint(nome)',
+                    options: ['"Codingo"', 'Codingo', 'let Codingo', 'str(Codingo)'],
+                    correctAnswer: '"Codingo"',
+                    explanation: 'Textos (strings) precisam obrigatoriamente estar envolvidos em aspas!'
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            id: 'py_lvl_2',
+            title: 'Nível 2: Tomando Decisões (lf & Else)',
+            description: 'Controle o fluxo do seu código usando estruturas condicionais.',
+            lessons: [
+              {
+                id: 'py_les_2_1',
+                levelId: 'py_lvl_2',
+                title: 'O Comando if',
+                description: 'Executando código apenas sob certas condições.',
+                xpReward: 20,
+                gemReward: 15,
+                exercises: [
+                  {
+                    id: 'py_ex_2_1_1',
+                    type: ExerciseType.MULTIPLE_CHOICE,
+                    question: 'Qual caractere indica o início de um bloco de código recuado (identação) após um if?',
+                    options: [
+                      ': (dois pontos)',
+                      '{ (chave aberta)',
+                      '; (ponto e vírgula)',
+                      '-> (seta)'
+                    ],
+                    correctAnswer: ': (dois pontos)',
+                    explanation: 'Em Python, usamos `:` ao final do if e recuamos as linhas seguintes para definir o bloco!'
+                  },
+                  {
+                    id: 'py_ex_2_1_2',
+                    type: ExerciseType.FILL_THE_BLANKS,
+                    question: 'Complete a lógica: se nota for maior ou igual a 7, aprova:',
+                    code: 'nota = 8\nif nota ____ 7:\n    print("Aprovado!")',
+                    options: ['>=', '==', '<=', '>'],
+                    correctAnswer: '>=',
+                    explanation: 'O operador `>=` significa maior ou igual a.'
+                  },
+                  {
+                    id: 'py_ex_2_1_3',
+                    type: ExerciseType.TRUE_FALSE,
+                    question: 'Em Python, recuos (espaços no início da linha) são meramente cosméticos e não afetam o programa.',
+                    options: ['Verdadeiro', 'Falso'],
+                    correctAnswer: 'Falso',
+                    explanation: 'Falso! Python exige indentação estrita. Um recuo errado causa IndentationError.'
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'javascript',
+        title: 'JavaScript Moderno',
+        icon: '⚡',
+        description: 'Aprenda a linguagem que dá vida e interatividade a toda a internet moderna.',
+        levels: [
+          {
+            id: 'js_lvl_1',
+            title: 'Nível 1: Introdução & Variáveis',
+            description: 'Primeiros passos em JavaScript, exibição no console e escopo.',
+            lessons: [
+              {
+                id: 'js_les_1_1',
+                levelId: 'js_lvl_1',
+                title: 'Olá, Web!',
+                description: 'Como mandar dados para o console e conceitos de let e const.',
+                xpReward: 15,
+                gemReward: 10,
+                exercises: [
+                  {
+                    id: 'js_ex_1_1_1',
+                    type: ExerciseType.MULTIPLE_CHOICE,
+                    question: 'Qual comando exibe uma mensagem no console do JS?',
+                    options: [
+                      'console.log("Olá mundo")',
+                      'print("Olá mundo")',
+                      'alert.show("Olá mundo")',
+                      'document.writeLine("Olá mundo")'
+                    ],
+                    correctAnswer: 'console.log("Olá mundo")',
+                    explanation: 'Usamos `console.log()` para inspecionar saídas de JavaScript.'
+                  },
+                  {
+                    id: 'js_ex_1_1_2',
+                    type: ExerciseType.FILL_THE_BLANKS,
+                    question: 'Preencha para declarar uma constante que não pode ser reatribuída:',
+                    code: '____ pi = 3.14159;',
+                    options: ['const', 'let', 'var', 'immutable'],
+                    correctAnswer: 'const',
+                    explanation: 'Constantes declaradas com `const` são de escopo de bloco e não podem ser reatribuídas.'
+                  },
+                  {
+                    id: 'js_ex_1_1_3',
+                    type: ExerciseType.PAIR_MATCHING,
+                    question: 'Combine de acordo com o comportamento:',
+                    pairs: [
+                      { id: 'js1', left: 'const', right: 'Valor fixo que não altera' },
+                      { id: 'js2', left: 'let', right: 'Variável mutável' },
+                      { id: 'js3', left: '// comentário', right: 'Comentário de linha única em JS' },
+                      { id: 'js4', left: 'console.log', right: 'Função de log padrão' }
+                    ],
+                    correctAnswer: '',
+                    explanation: 'A sintaxe moderna nos protege contra mutações indesejadas utilizando const por padrão.'
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    // --- CRISP VECTOR INLINE ICONS ---
+    function Icon({ name, className = "w-5 h-5" }) {
+      const icons = {
+        book: (
+          <svg fill="none" viewBox="0 0 24 24" strokeWidth="2.5" stroke="currentColor" className={className}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" />
+          </svg>
+        ),
+        trophy: (
+          <svg fill="none" viewBox="0 0 24 24" strokeWidth="2.5" stroke="currentColor" className={className}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 0 1 3-3h.75m-12.75 3a3 3 0 0 0-3-3h-.75M3 13.5h.75m16.5 0h.75m-9 6h5.25A2.25 2.25 0 0 0 21 17.25V5.625C21 4.177 19.823 3 18.375 3H5.625C4.177 3 3 4.177 3 5.625v11.625A2.25 2.25 0 0 0 5.25 19.5h5.25" />
+          </svg>
+        ),
+        shop: (
+          <svg fill="none" viewBox="0 0 24 24" strokeWidth="2.5" stroke="currentColor" className={className}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 21v-7.5a.75.75 0 0 1 .75-.75h3a.75.75 0 0 1 .75.75V21m-4.5 0H2.36m11.14 0H18m0 0h3.64m-1.39 0V9.349m-16.5 11.65V9.35m0 0a3.001 3.001 0 0 0 3.75-.615A2.993 2.993 0 0 0 9.75 9.75c.896 0 1.7-.393 2.25-1.016a2.993 2.993 0 0 0 2.25 1.016c.896 0 1.7-.393 2.25-1.015a3.001 3.001 0 0 0 3.75.614m-16.5 0a3.004 3.004 0 0 1-.621-4.72l1.189-1.19A1.5 1.5 0 0 1 5.378 3h13.243a1.5 1.5 0 0 1 1.06.44l1.19 1.189a3 3 0 0 1-.621 4.708" />
+          </svg>
+        ),
+        bell: (
+          <svg fill="none" viewBox="0 0 24 24" strokeWidth="2.5" stroke="currentColor" className={className}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
+          </svg>
+        ),
+        flame: (
+          <svg fill="none" viewBox="0 0 24 24" strokeWidth="2.5" stroke="currentColor" className={className}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M15.362 5.214A8.252 8.252 0 0 1 12 21 8.25 8.25 0 0 1 6.038 7.047 8.287 8.287 0 0 0 9 9.601a8.983 8.983 0 0 1 3.361-6.867 8.21 8.21 0 0 0 3 2.48Z" />
+          </svg>
+        ),
+        heart: (
+          <svg fill="none" viewBox="0 0 24 24" strokeWidth="2.5" stroke="currentColor" className={className}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" />
+          </svg>
+        ),
+        gem: (
+          <svg fill="none" viewBox="0 0 24 24" strokeWidth="2.5" stroke="currentColor" className={className}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0 1 12 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 0 1 3 12c0-.778.099-1.533.284-2.253" />
+          </svg>
+        ),
+        settings: (
+          <svg fill="none" viewBox="0 0 24 24" strokeWidth="2.5" stroke="currentColor" className={className}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.43l-1.003.828c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.99l1.005.831a1.125 1.125 0 0 1 .26 1.43l-1.297 2.247a1.125 1.125 0 0 1-1.37.491l-1.216-.456c-.356-.133-.751-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.43l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z" />
+            <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+          </svg>
+        ),
+        check: (
+          <svg fill="none" viewBox="0 0 24 24" strokeWidth="2.5" stroke="currentColor" className={className}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+          </svg>
+        ),
+        close: (
+          <svg fill="none" viewBox="0 0 24 24" strokeWidth="2.5" stroke="currentColor" className={className}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
+          </svg>
+        ),
+        save: (
+          <svg fill="none" viewBox="0 0 24 24" strokeWidth="2.5" stroke="currentColor" className={className}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v6m3-3H9m12 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+          </svg>
+        ),
+        upload: (
+          <svg fill="none" viewBox="0 0 24 24" strokeWidth="2.5" stroke="currentColor" className={className}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M12 16.5V9.75M12 9.75l3 3m-3-3-3 3M6.75 19.5h10.5a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 17.25 4.5H6.75A2.25 2.25 0 0 0 4.5 6.75v10.5a2.25 2.25 0 0 0 2.25 2.25Z" />
+          </svg>
+        ),
+        arrowRight: (
+          <svg fill="none" viewBox="0 0 24 24" strokeWidth="2.5" stroke="currentColor" className={className}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+          </svg>
+        )
+      };
+      return icons[name] || <span className="text-sm">❓</span>;
+    }
+
+    // --- MAIN APP COMPONENT ---
+    function App() {
+      // Offline-friendly local state hooks representing "useProgress.ts"
+      const [progress, setProgress] = useState(() => {
+        const saved = localStorage.getItem('codingo_progress');
+        if (saved) {
+          try {
+            return JSON.parse(saved);
+          } catch (e) {}
+        }
+        return {
+          currentTrackId: 'python',
+          xp: 0,
+          gems: 0,
+          hearts: 5,
+          lastHeartRestore: Date.now(),
+          streak: 0,
+          lastCompletedDate: null,
+          completedLessons: [],
+          league: 'Bronze',
+          leaguePosition: 6,
+          notificationsEnabled: false,
+          isOffline: false
+        };
+      });
+
+      const [leaderboard, setLeaderboard] = useState(() => {
+        const saved = localStorage.getItem('codingo_leaderboard');
+        if (saved) {
+          try { return JSON.parse(saved); } catch (e) {}
+        }
+        return [
+          { id: 'user_player', name: 'Você (Dev Aluno)', avatar: '🐳', xp: 0, streak: 0, isUser: true },
+          { id: 'bot_1', name: 'Ana (Pythonista)', avatar: '👩‍💻', xp: 80, streak: 12, isUser: false, recentActivity: 'Concluiu Variáveis do Python!' },
+          { id: 'bot_2', name: 'Carlos JS', avatar: '👨‍💻', xp: 60, streak: 8, isUser: false, recentActivity: 'Domou Arrow Functions!' },
+          { id: 'bot_3', name: 'Marta IA', avatar: '🤖', xp: 40, streak: 21, isUser: false, recentActivity: 'Resolveu desafio de if/else.' },
+          { id: 'bot_4', name: 'Lucas do Vite', avatar: '⚡', xp: 20, streak: 1, isUser: false, recentActivity: 'Iniciou módulo de Loops.' },
+          { id: 'bot_5', name: 'Corujinha Duo', avatar: '🦉', xp: 100, streak: 55, isUser: false, recentActivity: 'Está vigiando suas ofensivas...' }
+        ].sort((a, b) => b.xp - a.xp);
+      });
+
+      const [notifications, setNotifications] = useState(() => {
+        const saved = localStorage.getItem('codingo_notifications');
+        if (saved) {
+          try { return JSON.parse(saved); } catch (e) {}
+        }
+        return [
+          {
+            id: 'welcome',
+            title: 'Bora Codar! 🦉',
+            message: 'Bem-vindo ao codingo! Complete sua primeira lição em JavaScript ou Python hoje para ativar sua ofensiva!',
+            timestamp: new Date().toISOString(),
+            read: false,
+            type: 'system'
+          }
+        ];
+      });
+
+      const [activeTab, setActiveTab] = useState('aprender');
+      const [activeLesson, setActiveLesson] = useState(null);
+      const [lastSavedTime, setLastSavedTime] = useState(Date.now());
+
+      // Sync data changes directly to localStorage
+      useEffect(() => {
+        localStorage.setItem('codingo_progress', JSON.stringify(progress));
+        setLastSavedTime(Date.now());
+      }, [progress]);
+
+      useEffect(() => {
+        localStorage.setItem('codingo_leaderboard', JSON.stringify(leaderboard));
+        setLastSavedTime(Date.now());
+      }, [leaderboard]);
+
+      useEffect(() => {
+        localStorage.setItem('codingo_notifications', JSON.stringify(notifications));
+        setLastSavedTime(Date.now());
+      }, [notifications]);
+
+      // Regenerate hearts periodically
+      useEffect(() => {
+        const interval = setInterval(() => {
+          if (progress.hearts < 5) {
+            const now = Date.now();
+            const restoreInterval = 3 * 60 * 1000; 
+            const elapsed = now - progress.lastHeartRestore;
+            if (elapsed >= restoreInterval) {
+              const addedHearts = Math.min(5 - progress.hearts, Math.floor(elapsed / restoreInterval));
+              if (addedHearts > 0) {
+                addNotification(
+                  'Vida Regenerada! ❤️',
+                  'Você ganhou uma nova vida de graça por esperar. Continue seus estudos!',
+                  'system'
+                );
+                setProgress(prev => ({
+                  ...prev,
+                  hearts: prev.hearts + addedHearts,
+                  lastHeartRestore: now - (elapsed % restoreInterval)
+                }));
+              }
+            }
+          }
+        }, 30000); // Check every 30s
+        return () => clearInterval(interval);
+      }, [progress]);
+
+      const addNotification = (title, message, type) => {
+        const newNotif = {
+          id: Math.random().toString(),
+          title,
+          message,
+          timestamp: new Date().toISOString(),
+          read: false,
+          type
+        };
+        setNotifications(prev => [newNotif, ...prev]);
+      };
+
+      const setTrack = (trackId) => {
+        setProgress(p => ({ ...p, currentTrackId: trackId }));
+      };
+
+      const loseHeart = () => {
+        setProgress(prev => ({
+          ...prev,
+          hearts: Math.max(0, prev.hearts - 1),
+          lastHeartRestore: prev.hearts === 5 ? Date.now() : prev.lastHeartRestore
+        }));
+      };
+
+      const buyHeart = () => {
+        if (progress.gems < 50) {
+          alert('Você não possui gemas suficientes (precisa de 50)! Complete lições para juntar gemas.');
+          return false;
+        }
+        setProgress(prev => ({
+          ...prev,
+          gems: prev.gems - 50,
+          hearts: 5
+        }));
+        return true;
+      };
+
+      const handleLessonCompletion = (xpReward, gemReward) => {
+        const today = new Date().toISOString().split('T')[0];
+        setProgress(prev => {
+          const isAlreadyCompleted = prev.completedLessons.includes(activeLesson.id);
+          const nextCompleted = isAlreadyCompleted 
+            ? prev.completedLessons 
+            : [...prev.completedLessons, activeLesson.id];
+
+          let currentStreak = prev.streak;
+          if (prev.lastCompletedDate === null) {
+            currentStreak = 1;
+          } else {
+            const lastDate = new Date(prev.lastCompletedDate);
+            const currentDate = new Date(today);
+            const diffTime = Math.abs(currentDate.getTime() - lastDate.getTime());
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+            if (diffDays === 1) {
+              currentStreak += 1;
+            } else if (diffDays > 1) {
+              currentStreak = 1;
+            }
+          }
+
+          return {
+            ...prev,
+            xp: prev.xp + xpReward,
+            gems: prev.gems + gemReward,
+            completedLessons: nextCompleted,
+            lastCompletedDate: today,
+            streak: currentStreak
+          };
+        });
+
+        // Sync leaderboard
+        setLeaderboard(prev => {
+          return prev.map(e => e.isUser ? { ...e, xp: e.xp + xpReward, streak: progress.streak + 1 } : e).sort((a, b) => b.xp - a.xp);
+        });
+
+        addNotification(
+          'Lição Concluída! 🎉',
+          `Incrível! Você concluiu a lição e aprendeu novos conceitos! +${xpReward} XP, +${gemReward} Gemas`,
+          'system'
+        );
+
+        setActiveLesson(null);
+      };
+
+      // Export/Import backup operations
+      const exportBackup = () => {
+        const backupData = { progress, leaderboard, notifications };
+        const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `codingo_backup_${new Date().toISOString().split('T')[0]}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      };
+
+      const importBackup = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+          try {
+            const parsed = JSON.parse(evt.target?.result);
+            if (parsed.progress && parsed.leaderboard) {
+              setProgress(parsed.progress);
+              setLeaderboard(parsed.leaderboard);
+              if (parsed.notifications) setNotifications(parsed.notifications);
+              alert('Progresso carregado do backup com sucesso!');
+            } else {
+              alert('Arquivo inválido.');
+            }
+          } catch(err) {
+            alert('Formato JSON de backup corrompido.');
+          }
+        };
+        reader.readAsText(file);
+      };
+
+      // Active track logic
+      const activeTrack = LEARNING_TRACKS.find(t => t.id === progress.currentTrackId);
+
+      return (
+        <div class="min-h-screen bg-slate-950 text-slate-100 flex flex-col antialiased">
+          
+          {/* TOP NAV HERO HEADER */}
+          <header class="bg-slate-900/80 backdrop-blur border-b border-slate-850 px-4 py-4 sticky top-0 z-40">
+            <div class="max-w-6xl mx-auto flex items-center justify-between">
+              
+              {/* Brand Logo */}
+              <div class="flex items-center gap-3">
+                <span class="text-4xl filter drop-shadow-[0_0_8px_rgba(99,102,241,0.5)] select-none">🦉</span>
+                <div>
+                  <h1 class="text-xl font-black text-indigo-400 tracking-tight leading-none">Codingo</h1>
+                  <span class="text-[9px] font-mono font-bold text-slate-500 uppercase">code.learn() - Autônomo</span>
+                </div>
+              </div>
+
+              {/* Track Selector Tab */}
+              <div class="flex bg-slate-950 p-1 rounded-xl border border-slate-850">
+                {LEARNING_TRACKS.map(track => (
+                  <button
+                    key={track.id}
+                    onClick={() => setTrack(track.id)}
+                    class={`px-4 py-2 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${
+                      progress.currentTrackId === track.id
+                        ? 'bg-indigo-600 text-white shadow-md'
+                        : 'text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    <span>{track.icon}</span>
+                    <span class="hidden sm:inline">{track.title}</span>
+                  </button>
+                ))}
+              </div>
+
+              {/* Offline Status indicator badge */}
+              <div class="flex items-center gap-2 bg-slate-950/80 px-3 py-1.5 rounded-xl border border-slate-850 text-xs text-indigo-400 font-bold font-mono">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>OFFLINE OK</span>
+              </div>
+
+            </div>
+          </header>
+
+          {/* MAIN TWO-COLUMN DASHBOARD STAGE */}
+          <div class="flex-1 max-w-6xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            {/* LEFT COLUMN: ACTIVE NAVIGATION TABS */}
+            <aside class="lg:col-span-3 flex flex-row lg:flex-col gap-2 bg-slate-900/30 p-2 rounded-2xl border border-slate-900 lg:h-fit">
+              <button
+                onClick={() => setActiveTab('aprender')}
+                class={`flex-1 lg:flex-none py-3 px-4 rounded-xl text-sm font-extrabold flex items-center justify-center lg:justify-start gap-3 transition ${
+                  activeTab === 'aprender' ? 'bg-indigo-600 text-white shadow-lg' : 'text-slate-400 hover:bg-slate-900/50'
+                }`}
+              >
+                <Icon name="book" />
+                <span class="hidden md:inline">Aprender</span>
+              </button>
+              <button
+                onClick={() => setActiveTab('ranking')}
+                class={`flex-1 lg:flex-none py-3 px-4 rounded-xl text-sm font-extrabold flex items-center justify-center lg:justify-start gap-3 transition ${
+                  activeTab === 'ranking' ? 'bg-indigo-600 text-white shadow-lg' : 'text-slate-400 hover:bg-slate-900/50'
+                }`}
+              >
+                <Icon name="trophy" />
+                <span class="hidden md:inline">Ranking</span>
+              </button>
+              <button
+                onClick={() => setActiveTab('loja')}
+                class={`flex-1 lg:flex-none py-3 px-4 rounded-xl text-sm font-extrabold flex items-center justify-center lg:justify-start gap-3 transition ${
+                  activeTab === 'loja' ? 'bg-indigo-600 text-white shadow-lg' : 'text-slate-400 hover:bg-slate-900/50'
+                }`}
+              >
+                <Icon name="shop" />
+                <span class="hidden md:inline">Lojinha</span>
+              </button>
+              <button
+                onClick={() => setActiveTab('notificacoes')}
+                class={`flex-1 lg:flex-none py-3 px-4 rounded-xl text-sm font-extrabold flex items-center justify-center lg:justify-start gap-3 transition ${
+                  activeTab === 'notificacoes' ? 'bg-indigo-600 text-white shadow-lg' : 'text-slate-400 hover:bg-slate-900/50'
+                }`}
+              >
+                <Icon name="bell" />
+                <span class="hidden md:inline">Avisos</span>
+                {notifications.some(n => !n.read) && (
+                  <span class="w-2 h-2 rounded-full bg-red-500 inline-block ml-auto"></span>
+                )}
+              </button>
+            </aside>
+
+            {/* MIDDLE COLUMN: TAB SECTIONS */}
+            <main class="lg:col-span-6 flex flex-col gap-6">
+              
+              {/* TAB 1: ACADEMIC MAP (APRENDER) */}
+              {activeTab === 'aprender' && (
+                <div class="flex flex-col gap-6">
+                  {/* Track Info Card */}
+                  <div class="bg-gradient-to-r from-indigo-900/30 to-slate-900 border border-indigo-500/10 p-6 rounded-3xl relative overflow-hidden">
+                    <span class="text-5xl absolute -right-4 -bottom-4 opacity-10 select-none">{activeTrack?.icon}</span>
+                    <span class="text-[10px] font-mono text-indigo-400 font-extrabold uppercase">Trilha Ativa</span>
+                    <h3 class="text-2xl font-black text-white mt-1">{activeTrack?.title}</h3>
+                    <p class="text-xs text-slate-400 mt-2 max-w-md">{activeTrack?.description}</p>
+                  </div>
+
+                  {/* Render Levels & Duolingo Timeline nodes */}
+                  {activeTrack?.levels.map((level, lvlIdx) => (
+                    <div key={level.id} class="flex flex-col gap-4 border-l-2 border-slate-900 pl-4 py-2 ml-4">
+                      <div class="flex items-start gap-2">
+                        <span class="text-lg">⭐</span>
+                        <div>
+                          <h4 class="font-extrabold text-sm text-indigo-300">{level.title}</h4>
+                          <p class="text-xs text-slate-400 mt-0.5">{level.description}</p>
+                        </div>
+                      </div>
+
+                      <div class="flex flex-col gap-3 py-2">
+                        {level.lessons.map(lesson => {
+                          const isCompleted = progress.completedLessons.includes(lesson.id);
+                          return (
+                            <div
+                              key={lesson.id}
+                              class="bg-slate-900/50 hover:bg-slate-900 border border-slate-850 p-4 rounded-2xl flex items-center justify-between gap-4 transition group"
+                            >
+                              <div class="flex items-center gap-3">
+                                <button
+                                  onClick={() => {
+                                    if (progress.hearts <= 0) {
+                                      alert("Suas vidas acabaram! Recarregue primeiro na Lojinha ou use o menu lateral.");
+                                      return;
+                                    }
+                                    setActiveLesson(lesson);
+                                  }}
+                                  class={`w-12 h-12 rounded-xl font-bold text-lg flex items-center justify-center transition border ${
+                                    isCompleted
+                                      ? 'bg-indigo-600/20 text-indigo-400 border-indigo-500/30'
+                                      : 'bg-indigo-600 hover:bg-indigo-500 text-white border-indigo-500 shadow-md group-hover:scale-105 cursor-pointer'
+                                  }`}
+                                >
+                                  {isCompleted ? '✓' : '▶'}
+                                </button>
+                                <div>
+                                  <h5 class="text-sm font-bold text-slate-100">{lesson.title}</h5>
+                                  <p class="text-xs text-slate-500">{lesson.description}</p>
+                                </div>
+                              </div>
+                              <div class="text-right whitespace-nowrap">
+                                <span class="text-[10px] bg-slate-950 border border-slate-850 text-indigo-400 font-mono font-bold px-2.5 py-1 rounded-lg">
+                                  +{lesson.xpReward} XP
+                                </span>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* TAB 2: RANKING LEADERBOARD */}
+              {activeTab === 'ranking' && (
+                <div class="bg-slate-900/40 border border-slate-900 p-5 rounded-3xl flex flex-col gap-4">
+                  <div class="flex items-center justify-between border-b border-slate-900 pb-3">
+                    <h4 class="font-black text-lg text-white">Liga {progress.league} 🏆</h4>
+                    <span class="text-xs text-slate-550">Semana Simulada</span>
+                  </div>
+
+                  <p class="text-xs text-slate-400 leading-relaxed">
+                    Complete novas lições para ganhar XP e subir degraus! Os top 3 colocados são promovidos.
+                  </p>
+
+                  <div class="flex flex-col gap-2 mt-2">
+                    {leaderboard.map((entry, idx) => {
+                      const isUser = entry.isUser;
+                      return (
+                        <div
+                          key={entry.id}
+                          class={`p-3 rounded-2xl flex items-center justify-between border transition ${
+                            isUser
+                              ? 'bg-indigo-600/10 border-indigo-500/30 text-indigo-200'
+                              : 'bg-slate-950/40 border-slate-900 text-slate-300'
+                          }`}
+                        >
+                          <div class="flex items-center gap-3">
+                            <span class={`text-sm font-black w-6 text-center ${
+                              idx === 0 ? 'text-amber-400' : idx === 1 ? 'text-slate-300' : idx === 2 ? 'text-amber-700' : 'text-slate-500'
+                            }`}>
+                              #{idx + 1}
+                            </span>
+                            <span class="text-xl">{entry.avatar}</span>
+                            <div>
+                              <span class="text-xs font-bold text-slate-105 block">
+                                {entry.name} {isUser && ' (Você)'}
+                              </span>
+                              <span class="text-[10px] text-slate-500">{entry.recentActivity}</span>
+                            </div>
+                          </div>
+                          
+                          <div class="flex items-center gap-4">
+                            {entry.streak > 0 && (
+                              <span class="text-xs text-amber-500 font-bold block flex items-center gap-0.5">
+                                <Icon name="flame" className="w-3.5 h-3.5" />
+                                {entry.streak}
+                              </span>
+                            )}
+                            <span class="text-xs font-bold font-mono text-indigo-400">{entry.xp} XP</span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 3: SHOPTAB / LOJINHA */}
+              {activeTab === 'loja' && (
+                <div class="bg-slate-900/40 border border-slate-900 p-5 rounded-3xl flex flex-col gap-4">
+                  <div class="flex items-center justify-between border-b border-slate-900 pb-3">
+                    <h4 class="font-black text-lg text-white font-sans">Lojinha do Duo</h4>
+                    <span class="text-xs text-slate-500">Use suas gemas ganhas nas lições</span>
+                  </div>
+
+                  <div class="flex flex-col gap-3">
+                    {/* Items */}
+                    <div class="bg-slate-900/60 p-4 rounded-2xl border border-slate-850 flex items-center justify-between gap-4">
+                      <div class="flex items-center gap-3">
+                        <span class="text-3xl">❤️</span>
+                        <div>
+                          <h5 class="text-xs font-bold text-slate-101">Recarga de Vidas</h5>
+                          <p class="text-[10px] text-slate-500 mt-0.5">Recupere todas as suas 5 vidas imediatamente.</p>
+                        </div>
+                      </div>
+                      <button
+                        onClick={buyHeart}
+                        disabled={progress.hearts >= 5}
+                        class="py-2 px-3 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 disabled:text-slate-650 cursor-pointer text-white text-xs font-extrabold rounded-xl transition shadow"
+                      >
+                        Comp. (50 💎)
+                      </button>
+                    </div>
+
+                    <div class="bg-slate-900/60 p-4 rounded-2xl border border-slate-850 flex items-center justify-between gap-4">
+                      <div class="flex items-center gap-3">
+                        <span class="text-3xl">🧪</span>
+                        <div>
+                          <h5 class="text-xs font-bold text-slate-101">Poção de Experiência</h5>
+                          <p class="text-[10px] text-slate-500 mt-0.5">Adiciona instantaneamente +50 XP ao seu mural.</p>
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => {
+                          if (progress.gems < 40) {
+                            alert('Gemas insuficientes!');
+                            return;
+                          }
+                          setProgress(p => ({ ...p, gems: p.gems - 40, xp: p.xp + 50 }));
+                          setLeaderboard(l => l.map(e => e.isUser ? { ...e, xp: e.xp + 50 } : e).sort((a,b) => b.xp - a.xp));
+                          alert('Gemas consumidas! +50 XP adicionados.');
+                        }}
+                        class="py-2 px-3 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold rounded-xl transition cursor-pointer"
+                      >
+                        Comp. (40 💎)
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 4: DUO SYSTEM NOTIFICATIONS */}
+              {activeTab === 'notificacoes' && (
+                <div class="bg-slate-900/40 border border-slate-900 p-5 rounded-3xl flex flex-col gap-4">
+                  <div class="flex items-center justify-between border-b border-slate-900 pb-3">
+                    <h4 class="font-black text-lg text-white font-sans">Quadro de Notificações</h4>
+                    <button
+                      onClick={() => setNotifications(n => n.map(o => ({ ...o, read: true })))}
+                      class="text-[10px] font-bold text-indigo-400 hover:underline cursor-pointer"
+                    >
+                      Marcar lidos
+                    </button>
+                  </div>
+
+                  <div class="flex flex-col gap-2">
+                    {notifications.map(notif => (
+                      <div
+                        key={notif.id}
+                        class={`p-4 rounded-2xl border ${
+                          notif.read ? 'bg-slate-950/20 border-slate-900 opacity-60' : 'bg-indigo-950/25 border-indigo-500/20'
+                        }`}
+                      >
+                        <div class="flex justify-between items-start">
+                          <h5 class="text-xs font-bold text-indigo-300">{notif.title}</h5>
+                          <span class="text-[9px] text-slate-600 font-mono">{new Date(notif.timestamp).toLocaleTimeString()}</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-1">{notif.message}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+            </main>
+
+            {/* RIGHT COLUMN: USER PROFILE STATS & LOCAL SAVING PANEL */}
+            <section class="lg:col-span-3 flex flex-col gap-6">
+              
+              {/* Profile Overview Card */}
+              <div class="bg-slate-900/60 p-5 rounded-3xl border border-slate-900 shadow-xl flex flex-col gap-4">
+                <div class="flex items-center gap-3">
+                  <span class="text-4xl">🐳</span>
+                  <div>
+                    <h4 class="font-black text-slate-100 font-sans leading-none">Dev Aluno</h4>
+                    <span class="text-[10px] font-mono text-slate-500 block uppercase mt-1">Nível de Progresso</span>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 py-1">
+                  <div class="bg-slate-950/80 p-2 rounded-xl text-center border border-slate-850">
+                    <span class="text-[9px] text-slate-500 uppercase block">XP</span>
+                    <span class="text-xs font-black text-indigo-400 block">{progress.xp}</span>
+                  </div>
+                  <div class="bg-slate-950/80 p-2 rounded-xl text-center border border-slate-850">
+                    <span class="text-[9px] text-slate-500 uppercase block">Gemas</span>
+                    <span class="text-xs font-black text-cyan-400 block">{progress.gems}</span>
+                  </div>
+                  <div class="bg-slate-950/80 p-2 rounded-xl text-center border border-slate-850">
+                    <span class="text-[9px] text-slate-500 uppercase block">Streak</span>
+                    <span class="text-xs font-black text-amber-500 block">⚡ {progress.streak}</span>
+                  </div>
+                </div>
+
+                {/* Status Bar */}
+                <div class="flex justify-between text-xs text-slate-400 font-bold border-t border-slate-900 pt-3">
+                  <span class="flex items-center gap-1"><Icon name="heart" className="w-4 h-4 text-red-500 fill-red-500" /> {progress.hearts} Vidas</span>
+                  <span>Liga {progress.league}</span>
+                </div>
+              </div>
+
+              {/* SAVE / EXPORT PANEL (Salvar no Computador) */}
+              <div class="bg-slate-900/40 p-5 rounded-3xl border border-slate-900 shadow-xl flex flex-col gap-4">
+                <div class="flex items-center justify-between">
+                  <h4 class="font-black text-xs text-indigo-400 uppercase tracking-wider font-sans">Cópia Local</h4>
+                  <div class="bg-emerald-500/10 px-2 py-0.5 border border-emerald-500/20 rounded-full flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse"></span>
+                    <span class="text-[8px] text-emerald-400 uppercase font-mono">AUTOMÁTICO</span>
+                  </div>
+                </div>
+
+                <p class="text-[10px] text-slate-400 leading-relaxed font-sans">
+                  Use esse painel para baixar seu arquivo de cópia extra de progresso ou recarregar um JSON salvo anteriormente.
+                </p>
+
+                <div class="text-[10px] font-mono text-slate-500 flex justify-between items-center bg-slate-950/80 px-2.5 py-1.5 rounded-xl border border-slate-900">
+                  <span>Sincronizado:</span>
+                  <span class="text-indigo-400 font-bold">{new Date(lastSavedTime).toLocaleTimeString()}</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 mt-1">
+                  <button
+                    onClick={exportBackup}
+                    class="py-2 px-3 bg-slate-950 border border-slate-900 hover:bg-slate-900 text-slate-200 text-[10px] font-bold rounded-xl flex items-center justify-center gap-1 transition cursor-pointer"
+                  >
+                    <Icon name="save" className="w-3.5 h-3.5 text-indigo-400" />
+                    <span>Baixar Backup</span>
+                  </button>
+
+                  <label
+                    class="py-2 px-3 bg-indigo-650 hover:bg-indigo-550 text-white text-[10px] font-extrabold rounded-xl flex items-center justify-center gap-1 transition cursor-pointer text-center"
+                  >
+                    <Icon name="upload" className="w-3.5 h-3.5" />
+                    <span>Subir Backup</span>
+                    <input type="file" accept=".json" class="hidden" onChange={importBackup} />
+                  </label>
+                </div>
+              </div>
+
+            </section>
+
+          </div>
+
+          {/* ACTIVE FULL ARENA LESSON SCREEN PANEL MODAL */}
+          {activeLesson && (
+            <LessonRoom
+              lesson={activeLesson}
+              hearts={progress.hearts}
+              gems={progress.gems}
+              onLoseHeart={loseHeart}
+              onComplete={handleLessonCompletion}
+              onClose={() => setActiveLesson(null)}
+              onBuyHearts={buyHeart}
+            />
+          )}
+
+        </div>
+      );
+    }
+
+    // --- LESSON ARENA COMPONENT ---
+    function LessonRoom({ lesson, hearts, gems, onLoseHeart, onComplete, onClose, onBuyHearts }) {
+      const [currentIndex, setCurrentIndex] = useState(0);
+      const [selectedOption, setSelectedOption] = useState(null);
+      
+      const [orderedBlocks, setOrderedBlocks] = useState([]);
+      const [orderingPool, setOrderingPool] = useState([]);
+
+      const [selectedLeft, setSelectedLeft] = useState(null);
+      const [selectedRight, setSelectedRight] = useState(null);
+      const [matchedPairs, setMatchedPairs] = useState([]); // Array containing matches
+      const [pairError, setPairError] = useState(false);
+
+      const [isAnswered, setIsAnswered] = useState(false);
+      const [isCorrect, setIsCorrect] = useState(false);
+      const [showExplanation, setShowExplanation] = useState(false);
+
+      const exercise = lesson.exercises[currentIndex];
+
+      // Initialize exercise values
+      useEffect(() => {
+        if (!exercise) return;
+        setSelectedOption(null);
+        setIsAnswered(false);
+        setIsCorrect(false);
+        setShowExplanation(false);
+        setSelectedLeft(null);
+        setSelectedRight(null);
+        setMatchedPairs([]);
+        setPairError(false);
+
+        if (exercise.type === ExerciseType.CODE_ORDER && exercise.options) {
+          setOrderedBlocks([]);
+          setOrderingPool([...exercise.options].sort(() => Math.random() - 0.5));
+        }
+      }, [currentIndex, exercise]);
+
+      const handleMoveToOrder = (block) => {
+        if (isAnswered) return;
+        setOrderedBlocks([...orderedBlocks, block]);
+        setOrderingPool(orderingPool.filter(b => b !== block));
+      };
+
+      const handleRemoveFromOrder = (block) => {
+        if (isAnswered) return;
+        setOrderingPool([...orderingPool, block]);
+        setOrderedBlocks(orderedBlocks.filter(b => b !== block));
+      };
+
+      const checkMatchedPairCombination = (left, right) => {
+        const pair = exercise.pairs?.find(p => p.left === left && p.right === right);
+        if (pair) {
+          setMatchedPairs(prev => [...prev, left, right]);
+          setSelectedLeft(null);
+          setSelectedRight(null);
+
+          // All pairs finished?
+          if (matchedPairs.length + 2 === exercise.pairs.length * 2) {
+            setIsCorrect(true);
+            setIsAnswered(true);
+          }
+        } else {
+          setPairError(true);
+          setTimeout(() => {
+            setSelectedLeft(null);
+            setSelectedRight(null);
+            setPairError(false);
+          }, 800);
+        }
+      };
+
+      const checkAnswerInArena = () => {
+        if (isAnswered) return;
+        let rightFlag = false;
+
+        if (exercise.type === ExerciseType.MULTIPLE_CHOICE || exercise.type === ExerciseType.TRUE_FALSE) {
+          rightFlag = selectedOption === exercise.correctAnswer;
+        } else if (exercise.type === ExerciseType.FILL_THE_BLANKS) {
+          rightFlag = selectedOption === exercise.correctAnswer;
+        } else if (exercise.type === ExerciseType.CODE_ORDER) {
+          const expected = exercise.correctAnswer;
+          rightFlag = orderedBlocks.length === expected.length && 
+                      orderedBlocks.every((val, index) => val === expected[index]);
+        }
+
+        setIsCorrect(rightFlag);
+        setIsAnswered(true);
+
+        if (!rightFlag) {
+          onLoseHeart();
+        }
+      };
+
+      const handleNextExercise = () => {
+        if (currentIndex + 1 < lesson.exercises.length) {
+          setCurrentIndex(prev => prev + 1);
+        } else {
+          onComplete(lesson.xpReward, lesson.gemReward);
+        }
+      };
+
+      const progressPercent = Math.round((currentIndex / lesson.exercises.length) * 100);
+
+      if (!exercise) {
+        return (
+          <div class="fixed inset-0 bg-slate-950 text-slate-100 z-50 flex flex-col items-center justify-center p-6 text-center">
+            <h2 class="text-3xl font-black mb-4">Lição Concluída! 🎉</h2>
+            <button onClick={onClose} class="px-6 py-3 bg-indigo-600 hover:bg-indigo-550 text-white rounded-xl font-bold transition shadow-lg shadow-indigo-600/35 cursor-pointer">
+              Voltar ao Início
+            </button>
+          </div>
+        );
+      }
+
+      return (
+        <div class="fixed inset-0 bg-slate-950 text-slate-100 z-50 flex flex-col justify-between font-sans overflow-y-auto">
+          
+          {/* Header Progress HUD */}
+          <div class="max-w-4xl w-full mx-auto p-4 flex items-center justify-between gap-4">
+            <button onClick={onClose} class="p-2 hover:bg-slate-900 rounded-full transition-colors text-slate-400 hover:text-slate-100 cursor-pointer">
+              <Icon name="close" className="w-5 h-5" />
+            </button>
+
+            {/* Simulated Owl Progress bar */}
+            <div class="flex-1 min-w-[120px] bg-slate-900 h-4 rounded-full relative border border-slate-800">
+              <div class="bg-indigo-500 h-full rounded-full transition-all duration-500 relative shadow-[0_0_10px_rgba(99,102,241,0.5)]" style={{ width: `${progressPercent}%` }}>
+                <span class="absolute -right-3 -top-2 text-lg">🦉</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-4">
+              <div class="flex items-center gap-1 font-bold text-red-500">
+                <Icon name="heart" className="w-5 h-5 fill-current" />
+                <span>{hearts}</span>
+              </div>
+              <div class="flex items-center gap-1 font-bold text-cyan-400">
+                <Icon name="gem" className="w-5 h-5 fill-current" />
+                <span>{gems}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex-1 max-w-2xl w-full mx-auto px-4 py-6 flex flex-col justify-center">
+            
+            {hearts <= 0 ? (
+              <div class="text-center bg-slate-900/80 backdrop-blur p-8 rounded-3xl border border-slate-800 flex flex-col items-center">
+                <span class="text-6xl mb-4">😰</span>
+                <h2 class="text-2xl font-black text-slate-100 mb-2">Suas Vidas Acabaram!</h2>
+                <p class="text-slate-400 text-sm mb-6 max-w-sm">
+                  Não desanime, errar faz parte do aprendizado! Você pode recarregar suas vidas agora usando suas gemas salvadas.
+                </p>
+                <div class="flex flex-col gap-3 w-full sm:w-80">
+                  <button onClick={onBuyHearts} class="w-full py-4 bg-red-650 hover:bg-red-550 text-white font-bold rounded-2xl border-b-4 border-red-800 hover:translate-y-[2.5px] transition-all flex items-center justify-center gap-2 cursor-pointer">
+                    <Icon name="heart" className="w-5 h-5 fill-current" />
+                    <span>Recarregar Vidas (50 Gemas)</span>
+                  </button>
+                  <button onClick={onClose} class="w-full py-3 bg-slate-900 border border-slate-800 text-slate-400 font-bold rounded-2xl hover:bg-slate-800 transition cursor-pointer">
+                    Voltar à Trilha
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div class="flex-1 flex flex-col justify-center animate-fade-in">
+                
+                {/* Duo explanatory prompt */}
+                <div class="flex items-start gap-4 mb-6 bg-slate-900/60 p-4 rounded-2xl border border-slate-850 backdrop-blur">
+                  <span class="text-4xl filter drop-shadow-[0_0_8px_rgba(99,102,241,0.4)] select-none">🦉</span>
+                  <div>
+                    <h3 class="font-bold text-indigo-400 text-xs uppercase font-sans tracking-wide">Duo explica:</h3>
+                    <p class="text-slate-200 text-sm mt-1">{exercise.question}</p>
+                  </div>
+                </div>
+
+                {/* Preformatted Code Snippets */}
+                {exercise.code && (
+                  <div class="bg-slate-950 text-slate-200 p-5 rounded-2xl font-mono text-xs sm:text-sm mb-6 border border-slate-850 relative overflow-x-auto leading-relaxed">
+                    <pre class="whitespace-pre">
+                      {exercise.type === ExerciseType.FILL_THE_BLANKS 
+                        ? exercise.code.split('____').map((val, idx, arr) => (
+                            <Fragment key={idx}>
+                              <span>{val}</span>
+                              {idx < arr.length - 1 && (
+                                <span class="inline-block px-3 py-1 bg-indigo-500/10 text-indigo-350 font-bold border-b-2 border-indigo-500 rounded mx-1">
+                                  {selectedOption || '___'}
+                                </span>
+                              )}
+                            </Fragment>
+                          ))
+                        : exercise.code
+                      }
+                    </pre>
+                  </div>
+                )}
+
+                {/* OPTIONS SELECTION ENGINE */}
+
+                {(exercise.type === ExerciseType.MULTIPLE_CHOICE || exercise.type === ExerciseType.TRUE_FALSE) && (
+                  <div class="grid grid-cols-1 gap-3">
+                    {exercise.options?.map((option, idx) => (
+                      <button
+                        key={idx}
+                        disabled={isAnswered}
+                        onClick={() => setSelectedOption(option)}
+                        class={`w-full p-4 rounded-2xl border text-left font-semibold transition-all flex items-center justify-between text-xs sm:text-sm ${
+                          selectedOption === option
+                            ? 'border-indigo-500 bg-indigo-500/15 text-indigo-300 shadow-[0_0_15px_rgba(99,102,241,0.15)] font-bold'
+                            : 'border-slate-800 hover:bg-slate-900 bg-slate-900/60 text-slate-400 cursor-pointer'
+                        }`}
+                      >
+                        <span>{option}</span>
+                        <span class="text-[10px] font-mono text-slate-600 bg-slate-950 px-2 py-0.5 rounded border border-slate-850">
+                          Opção {idx + 1}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {exercise.type === ExerciseType.FILL_THE_BLANKS && (
+                  <div class="flex flex-wrap gap-2 justify-center p-4 bg-slate-900/40 rounded-2xl border border-dashed border-slate-850">
+                    {exercise.options?.map((option, idx) => (
+                      <button
+                        key={idx}
+                        disabled={isAnswered}
+                        onClick={() => setSelectedOption(option)}
+                        class={`px-4 py-2 rounded-xl border font-bold font-mono text-xs transition transition-all cursor-pointer ${
+                          selectedOption === option
+                            ? 'bg-indigo-600 text-white border-indigo-500 scale-95 shadow-[0_0_10px_rgba(99,102,241,0.4)]'
+                            : 'bg-slate-900 border-slate-850 text-slate-300 hover:bg-slate-800'
+                        }`}
+                      >
+                        {option}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {exercise.type === ExerciseType.CODE_ORDER && (
+                  <div class="flex flex-col gap-4">
+                    <div class="min-h-[110px] p-4 bg-slate-950/60 rounded-2xl border border-slate-855 flex flex-col gap-2 shadow-inner">
+                      <span class="text-[9px] text-slate-500 font-semibold uppercase font-sans">Sua Solução (clique para remover):</span>
+                      {orderedBlocks.map((block, idx) => (
+                        <button
+                          key={idx}
+                          disabled={isAnswered}
+                          onClick={() => handleRemoveFromOrder(block)}
+                          class="p-2.5 bg-indigo-950/20 hover:bg-indigo-950/40 border border-indigo-500/40 text-indigo-300 rounded-xl font-mono text-xs text-left flex items-center justify-between cursor-pointer"
+                        >
+                          <span>{block}</span>
+                          <span class="text-[9px] text-indigo-500">#{idx + 1}</span>
+                        </button>
+                      ))}
+                      {orderedBlocks.length === 0 && (
+                        <span class="text-xs text-slate-650 text-center py-6">Escolha os fragmentos abaixo na ordem ideal</span>
+                      )}
+                    </div>
+
+                    <div class="bg-slate-900/60 border border-slate-850 p-4 rounded-2xl flex flex-col gap-2">
+                      <span class="text-[9px] text-slate-500 font-bold uppercase font-sans">Fragmentos de código:</span>
+                      <div class="flex flex-col gap-1.5">
+                        {orderingPool.map((block, idx) => (
+                          <button
+                            key={idx}
+                            disabled={isAnswered}
+                            onClick={() => handleMoveToOrder(block)}
+                            class="p-2.5 bg-slate-950 hover:bg-slate-900 border border-slate-850 text-slate-300 rounded-xl font-mono text-xs text-left cursor-pointer"
+                          >
+                            {block}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {exercise.type === ExerciseType.PAIR_MATCHING && (
+                  <div class="flex flex-col gap-3">
+                    <span class="text-[10px] text-slate-500 font-bold uppercase font-sans">Conecte os conceitos correspondentes:</span>
+                    <div class="grid grid-cols-2 gap-4">
+                      
+                      <div class="flex flex-col gap-2">
+                        {exercise.pairs?.map(pair => {
+                          const isMatched = matchedPairs.includes(pair.left);
+                          const isSelected = selectedLeft === pair.left;
+                          return (
+                            <button
+                              key={pair.id + '_l'}
+                              disabled={isAnswered || isMatched}
+                              onClick={() => {
+                                setSelectedLeft(pair.left);
+                                if (selectedRight) checkMatchedPairCombination(pair.left, selectedRight);
+                              }}
+                              class={`p-3 rounded-xl border text-left text-xs font-mono font-bold cursor-pointer transition ${
+                                isMatched 
+                                  ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30 opacity-50 line-through' 
+                                  : isSelected 
+                                  ? 'bg-indigo-600 text-white border-indigo-500 shadow-[0_0_10px_rgba(99,102,241,0.5)]' 
+                                  : 'bg-slate-900 border-slate-800 text-slate-300 hover:bg-slate-850'
+                              }`}
+                            >
+                              {pair.left}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <div class="flex flex-col gap-2">
+                        {exercise.pairs?.map(pair => {
+                          const isMatched = matchedPairs.includes(pair.right);
+                          const isSelected = selectedRight === pair.right;
+                          return (
+                            <button
+                              key={pair.id + '_r'}
+                              disabled={isAnswered || isMatched}
+                              onClick={() => {
+                                setSelectedRight(pair.right);
+                                if (selectedLeft) checkMatchedPairCombination(selectedLeft, pair.right);
+                              }}
+                              class={`p-3 rounded-xl border text-left text-xs font-sans font-medium cursor-pointer transition ${
+                                isMatched 
+                                  ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30 opacity-50 line-through' 
+                                  : isSelected 
+                                  ? 'bg-indigo-600 text-white border-indigo-500 shadow-[0_0_10px_rgba(99,102,241,0.5)]' 
+                                  : 'bg-slate-900 border-slate-800 text-slate-300 hover:bg-slate-850'
+                              }`}
+                            >
+                              {pair.right}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                    </div>
+                  </div>
+                )}
+
+              </div>
+            )}
+          </div>
+
+          {/* Core bottom verification banner */}
+          {hearts > 0 && (
+            <div class={`p-4 sm:p-5 border-t mt-auto transition duration-300 ${
+              isAnswered 
+                ? isCorrect 
+                  ? 'bg-emerald-950/70 border-emerald-900 text-emerald-100' 
+                  : 'bg-red-950/70 border-red-900 text-red-100' 
+                : 'bg-slate-900/90 border-slate-850'
+            }`}>
+              <div class="max-w-2xl w-full mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                
+                {!isAnswered ? (
+                  <>
+                    <p class="text-[10px] text-slate-450 font-sans">Certifique-se de escolher a resposta correta acima antes de submeter.</p>
+                    <button
+                      onClick={checkAnswerInArena}
+                      disabled={exercise.type === ExerciseType.CODE_ORDER ? orderedBlocks.length === 0 : !selectedOption}
+                      class="py-3 px-8 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 disabled:text-slate-650 text-white font-black text-xs rounded-2xl tracking-wide transition border-b-4 border-indigo-805 cursor-pointer shadow-lg disabled:border-b-0 shadow-indigo-600/30"
+                    >
+                      Verificar Resposta
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <div>
+                      <h4 class="font-extrabold text-sm sm:text-base leading-none">
+                        {isCorrect ? 'Excelente Trabalho! 🎉' : 'Opa, quase lá! 🦉'}
+                      </h4>
+                      {exercise.explanation && (
+                        <p class="text-[10px] text-slate-300 font-sans mt-1.5 max-w-md">{exercise.explanation}</p>
+                      )}
+                    </div>
+                    <button
+                      onClick={handleNextExercise}
+                      class={`py-3 px-8 text-white font-extrabold text-xs rounded-2xl border-b-4 flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                        isCorrect ? 'bg-emerald-600 hover:bg-emerald-500 border-emerald-800' : 'bg-red-650 hover:bg-red-550 border-red-800'
+                      }`}
+                    >
+                      <span>{currentIndex + 1 < lesson.exercises.length ? 'Próximo Desafio' : 'Finalizar Lição'}</span>
+                      <Icon name="arrowRight" className="w-3.5 h-3.5" />
+                    </button>
+                  </>
+                )}
+
+              </div>
+            </div>
+          )}
+
+        </div>
+      );
+    }
+
+    // Render client container
+    const container = document.getElementById('root');
+    const root = ReactDOM.createRoot(container);
+    root.render(<App />);
+  </script>
+
+</body>
+</html>
