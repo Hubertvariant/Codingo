@@ -47,28 +47,6 @@ export default function App() {
     'Ei programador! Pronto para subir linhas de código hoje? Mantenha sua ofensiva acesa!'
   );
 
-  const downloadStandaloneHTML = async () => {
-    try {
-      const response = await fetch('/index_standalone.html');
-      if (!response.ok) {
-        throw new Error('Falha ao obter o arquivo do aplicativo autônomo.');
-      }
-      const htmlText = await response.text();
-      const blob = new Blob([htmlText], { type: 'text/html' });
-      const url = URL.createObjectURL(blob);
-      
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = 'codingo_completo_offline.html';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-    } catch (e) {
-      alert('Não foi possível obter o arquivo de forma direta do navegador, mas você pode usar o arquivo index_standalone.html na pasta raiz do seu projeto!');
-    }
-  };
-
   const activeTrack = LEARNING_TRACKS.find(t => t.id === progress.currentTrackId) || LEARNING_TRACKS[0];
 
   const handleLevelClick = (levelId: string) => {
@@ -846,16 +824,6 @@ export default function App() {
                   />
                 </label>
               </div>
-
-              {/* Standalone Project Downloader */}
-              <button
-                onClick={downloadStandaloneHTML}
-                className="w-full py-3 px-4 bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-500 hover:to-indigo-600 border border-indigo-500/30 text-white font-extrabold text-[11px] rounded-2xl flex items-center justify-center gap-2 transition cursor-pointer"
-                id="download_standalone_html_btn"
-              >
-                <span>🌍</span>
-                <span>Baixar Projeto Standalone HTML</span>
-              </button>
             </div>
 
             {/* Quick Helper Explaining the App */}
